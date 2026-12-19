@@ -1,0 +1,50 @@
+name: Run Auto Quiz TNVN
+
+on:
+  workflow_dispatch:
+    inputs:
+      username:
+        description: "Tai khoan (Email / SDT / CCCD)"
+        required: true
+        type: string
+      password:
+        description: "Mat khau"
+        required: true
+        type: string
+      target_count:
+        description: "So luot 200/200 muon chay"
+        required: true
+        default: "200"
+        type: string
+      solve_time:
+        description: "Thoi gian moi luot (giay)"
+        required: true
+        default: "6.2"
+        type: string
+
+jobs:
+  run-quiz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Auto Quiz API
+        env:
+          TNVN_USER: ${{ inputs.username }}
+          TNVN_PASS: ${{ inputs.password }}
+          TNVN_COUNT: ${{ inputs.target_count }}
+          TNVN_TIME: ${{ inputs.solve_time }}
+        run: |
+          python -u auto_quiz_api.py \
+            --username "$TNVN_USER" \
+            --password "$TNVN_PASS" \
+            --target-count "$TNVN_COUNT" \
+            --solve-time "$TNVN_TIME" \
+            --reset
