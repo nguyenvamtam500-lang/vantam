@@ -11,38 +11,101 @@ on:
         description: "Mat khau"
         required: true
         type: string
+      comp_mode:
+        description: "Chon cuoc thi muon chay"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - "all"
+          - "330"
+          - "299"
+          - "348"
       target_count:
-        description: "So luot 200/200 muon chay"
+        description: "So luot moi cuoc thi"
         required: true
-        default: "200"
+        default: "500"
         type: string
-      solve_time:
-        description: "Thoi gian moi luot (giay)"
+      solve_time_330:
+        description: "Thoi gian moi luot cho cuoc thi 330 (giay, toi uu 9.1s)"
         required: true
-        default: "6.2"
+        default: "9.1"
+        type: string
+      solve_time_299_348:
+        description: "Thoi gian moi luot cho cuoc thi 299 & 348 (giay, toi uu 15.2s)"
+        required: true
+        default: "15.2"
         type: string
 
 jobs:
-  run-quiz:
+  run-330:
+    if: ${{ inputs.comp_mode == 'all' || inputs.comp_mode == '330' }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Run Auto Quiz API
+      - name: Run Comp 330 (Dai hoi XIV)
         env:
           TNVN_USER: ${{ inputs.username }}
           TNVN_PASS: ${{ inputs.password }}
           TNVN_COUNT: ${{ inputs.target_count }}
-          TNVN_TIME: ${{ inputs.solve_time }}
+          TNVN_TIME: ${{ inputs.solve_time_330 }}
         run: |
           python -u auto_quiz_api.py \
+            --comp-id 330 \
+            --username "$TNVN_USER" \
+            --password "$TNVN_PASS" \
+            --target-count "$TNVN_COUNT" \
+            --solve-time "$TNVN_TIME" \
+            --reset
+
+  run-299:
+    needs: run-330
+    if: ${{ always() && (inputs.comp_mode == 'all' || inputs.comp_mode == '299') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Comp 299 (Ly luan chinh tri)
+        env:
+          TNVN_USER: ${{ inputs.username }}
+          TNVN_PASS: ${{ inputs.password }}
+          TNVN_COUNT: ${{ inputs.target_count }}
+          TNVN_TIME: ${{ inputs.solve_time_299_348 }}
+        run: |
+          python -u auto_quiz_api.py \
+            --comp-id 299 \
+            --username "$TNVN_USER" \
+            --password "$TNVN_PASS" \
+            --target-count "$TNVN_COUNT" \
+            --solve-time "$TNVN_TIME" \
+            --reset
+
+  run-348:
+    needs: run-299
+    if: ${{ always() && (inputs.comp_mode == 'all' || inputs.comp_mode == '348') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Comp 348 (Dai hoi Doan XIII)
+        env:
+          TNVN_USER: ${{ inputs.username }}
+          TNVN_PASS: ${{ inputs.password }}
+          TNVN_COUNT: ${{ inputs.target_count }}
+          TNVN_TIME: ${{ inputs.solve_time_299_348 }}
+        run: |
+          python -u auto_quiz_api.py \
+            --comp-id 348 \
             --username "$TNVN_USER" \
             --password "$TNVN_PASS" \
             --target-count "$TNVN_COUNT" \
