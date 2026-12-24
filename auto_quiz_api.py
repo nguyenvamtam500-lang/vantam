@@ -19,7 +19,7 @@ AUTH_V = (
 BASE_HOST = "competition-app.vivas.vn"
 BASE_PREFIX = "/v2"
 DEFAULT_COMP_ID = 370
-DEFAULT_SOLVE_TIME = 6.0
+OPTIMAL_SOLVE_TIMES = {370: 6.2, 330: 9.1, 299: 15.2, 348: 15.2}
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ANSWERS_FILE = SCRIPT_DIR / "answers.json"
@@ -180,7 +180,7 @@ def main() -> int:
     parser.add_argument("--password", "-p", type=str, default=None, help="Mat khau dang nhap")
     parser.add_argument("--comp-id", type=int, default=DEFAULT_COMP_ID, help="ID cuoc thi (mac dinh: 370)")
     parser.add_argument("--target-count", type=int, default=None, help="Tong so luot muon dat")
-    parser.add_argument("--solve-time", type=float, default=DEFAULT_SOLVE_TIME, help="Thoi gian cho truoc khi nop bai (giay, mac dinh: 6.0)")
+    parser.add_argument("--solve-time", type=float, default=None, help="Thoi gian cho truoc khi nop bai (giay, tu dong toi uu theo cuoc thi)")
     parser.add_argument("--delay", type=float, default=0.2, help="Thoi gian nghi giua moi luot (giay)")
     parser.add_argument("--max-retries", type=int, default=5, help="So lan thu lai neu server tra 500/10001")
     parser.add_argument("--reset", action="store_true", help="Chay moi tu 0 luot")
@@ -214,6 +214,9 @@ def main() -> int:
     if args.target_count is None:
         raw_cnt = input("Nhap so luot 200/200 muon chay (Enter = 20): ").strip()
         args.target_count = int(raw_cnt) if raw_cnt else 20
+
+    if args.solve_time is None:
+        args.solve_time = OPTIMAL_SOLVE_TIMES.get(args.comp_id, 9.1)
 
     bank = load_answer_bank()
     print(f"[3/3] Da nap {len(bank)} cau hoi trong answers.json")
